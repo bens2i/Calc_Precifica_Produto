@@ -1,1 +1,583 @@
-<!-- Esqueleto inicial — Calculadora de Precificação e Margem Real -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculadora de Precificação e Margem Real: preço ideal por dentro, raio-x de margem líquida, ponto de equilíbrio mensal e simulador de descontos em sessão 100% volátil.">
+  <title>Calculadora de Precificação e Margem Real</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Banner discreto de privacidade / sessão volátil -->
+  <div class="privacy-banner" role="note">
+    <div class="container privacy-banner__inner">
+      <svg class="privacy-banner__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <path d="m9 12 2 2 4-4"></path>
+      </svg>
+      <span><strong>Sessão Volátil (Privacidade Total):</strong> nenhum dado é salvo ou enviado</span>
+    </div>
+  </div>
+
+  <!-- Cabeçalho fixo com botão Limpar Sessão sempre visível -->
+  <header class="app-header">
+    <div class="container app-header__inner">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+        </div>
+        <div class="brand__text">
+          <h1 class="brand__title">Calculadora de Precificação e Margem Real</h1>
+          <p class="brand__subtitle">Formação de preço "por dentro", raio-x de lucro líquido, break-even e descontos</p>
+        </div>
+      </div>
+
+      <button type="button" id="btnLimparSessao" class="btn-reset" aria-label="Limpar todos os campos da sessão atual">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18"></path>
+          <path d="M8 6V4h8v2"></path>
+          <path d="M19 6l-1 14H6L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+        </svg>
+        <span>Limpar Sessão</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Cenários de Demonstração (preenchimento volátil) -->
+    <section class="scenarios-section" aria-labelledby="scenariosHeading">
+      <div class="scenarios-header">
+        <h2 id="scenariosHeading" class="scenarios-header__title">Cenários de Demonstração</h2>
+        <span class="scenarios-header__hint">Clique para preencher a sessão em memória ou digite seus próprios valores abaixo</span>
+      </div>
+      <div id="scenariosContainer" class="scenarios-grid" role="group" aria-label="Cenários prontos de demonstração"></div>
+    </section>
+
+    <!-- Grade Principal: Inputs (esquerda) + Painel Sticky de Resultados (direita) -->
+    <div class="workspace-grid">
+      <!-- Coluna de Entradas -->
+      <section class="inputs-column" aria-label="Parâmetros de precificação">
+        <!-- Seletor de Modo -->
+        <div class="card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">Modo de Análise</h2>
+              <p class="card__description">Escolha entre formar o preço ideal ou auditar o preço que você já pratica.</p>
+            </div>
+          </div>
+          <div class="mode-tabs" role="tablist" aria-label="Modo de cálculo">
+            <button
+              type="button"
+              id="tabFormar"
+              class="mode-tab"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panelModoPrincipal"
+              data-mode="formar"
+            >
+              Formar Preço Ideal
+            </button>
+            <button
+              type="button"
+              id="tabRaioX"
+              class="mode-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panelModoPrincipal"
+              data-mode="raiox"
+            >
+              Raio-X do Preço Atual
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 1: Custos Unitários -->
+        <div class="card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">1. Custos Unitários Diretos</h2>
+              <p class="card__description">Quanto custa adquirir, produzir e despachar cada unidade vendida.</p>
+            </div>
+          </div>
+
+          <div class="field-stack">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="custoProduto">Custo do Produto / Serviço</label>
+                <span class="field-unit-tag">Moeda (R$)</span>
+              </div>
+              <div class="input-control">
+                <span class="input-affix input-affix--prefix" aria-hidden="true">R$</span>
+                <input
+                  type="text"
+                  id="custoProduto"
+                  name="custoProduto"
+                  class="field-input field-input--currency"
+                  inputmode="decimal"
+                  min="0"
+                  value=""
+                  placeholder="Ex: 45,00"
+                  autocomplete="off"
+                >
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="custoFixoVenda">Embalagem / Frete / Taxa Fixa</label>
+                <span class="field-unit-tag">Moeda (R$) por venda</span>
+              </div>
+              <div class="input-control">
+                <span class="input-affix input-affix--prefix" aria-hidden="true">R$</span>
+                <input
+                  type="text"
+                  id="custoFixoVenda"
+                  name="custoFixoVenda"
+                  class="field-input field-input--currency"
+                  inputmode="decimal"
+                  min="0"
+                  value=""
+                  placeholder="Ex: 6,50"
+                  autocomplete="off"
+                >
+              </div>
+              <div class="chips-row" data-chips-for="custoFixoVenda" aria-label="Sugestões para taxa fixa por venda"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Deduções Percentuais sobre a Venda -->
+        <div class="card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">2. Impostos, Taxas e Comissões</h2>
+              <p class="card__description">Percentuais descontados diretamente sobre o preço final de venda ("por dentro").</p>
+            </div>
+          </div>
+
+          <div class="field-stack">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="aliquotaImposto">Impostos sobre Venda</label>
+                <span class="field-unit-tag">Percentual (%)</span>
+              </div>
+              <div class="input-control">
+                <input
+                  type="text"
+                  id="aliquotaImposto"
+                  name="aliquotaImposto"
+                  class="field-input field-input--percent"
+                  inputmode="decimal"
+                  min="0"
+                  value=""
+                  placeholder="Ex: 6,0"
+                  autocomplete="off"
+                >
+                <span class="input-affix input-affix--suffix" aria-hidden="true">%</span>
+              </div>
+              <div class="chips-row" data-chips-for="aliquotaImposto" aria-label="Sugestões para alíquota de imposto"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="taxaCanal">Taxa Cartão / Marketplace</label>
+                <span class="field-unit-tag">Percentual (%)</span>
+              </div>
+              <div class="input-control">
+                <input
+                  type="text"
+                  id="taxaCanal"
+                  name="taxaCanal"
+                  class="field-input field-input--percent"
+                  inputmode="decimal"
+                  min="0"
+                  value=""
+                  placeholder="Ex: 14,0"
+                  autocomplete="off"
+                >
+                <span class="input-affix input-affix--suffix" aria-hidden="true">%</span>
+              </div>
+              <div class="chips-row" data-chips-for="taxaCanal" aria-label="Sugestões para taxa do canal"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="comissaoVenda">Comissão / Afiliado / Perdas</label>
+                <span class="field-unit-tag">Percentual (%)</span>
+              </div>
+              <div class="input-control">
+                <input
+                  type="text"
+                  id="comissaoVenda"
+                  name="comissaoVenda"
+                  class="field-input field-input--percent"
+                  inputmode="decimal"
+                  min="0"
+                  value=""
+                  placeholder="Ex: 3,0"
+                  autocomplete="off"
+                >
+                <span class="input-affix input-affix--suffix" aria-hidden="true">%</span>
+              </div>
+              <div class="chips-row" data-chips-for="comissaoVenda" aria-label="Sugestões para comissão de venda"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Alvo de Margem ou Preço Praticado -->
+        <div class="card" id="panelModoPrincipal" role="tabpanel">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title" id="modeCardTitle">3. Margem Líquida Alvo</h2>
+              <p class="card__description" id="modeCardDesc">Defina o lucro líquido percentual desejado sobre o preço final.</p>
+            </div>
+          </div>
+
+          <div class="field-stack">
+            <div class="field-group" id="groupMargemDesejada">
+              <div class="field-label-row">
+                <label class="field-label" for="margemDesejada">Margem Líquida Alvo (Modo Formar Preço)</label>
+                <span class="field-unit-tag">Percentual (%)</span>
+              </div>
+              <div class="input-control">
+                <input
+                  type="text"
+                  id="margemDesejada"
+                  name="margemDesejada"
+                  class="field-input field-input--percent"
+                  inputmode="decimal"
+                  min="0"
+                  value=""
+                  placeholder="Ex: 20,0"
+                  autocomplete="off"
+                >
+                <span class="input-affix input-affix--suffix" aria-hidden="true">%</span>
+              </div>
+              <div class="chips-row" data-chips-for="margemDesejada" aria-label="Sugestões para margem líquida alvo"></div>
+            </div>
+
+            <div class="field-group" id="groupPrecoPraticado" hidden>
+              <div class="field-label-row">
+                <label class="field-label" for="precoPraticado">Preço Praticado (Modo Raio-X)</label>
+                <span class="field-unit-tag">Moeda (R$)</span>
+              </div>
+              <div class="input-control">
+                <span class="input-affix input-affix--prefix" aria-hidden="true">R$</span>
+                <input
+                  type="text"
+                  id="precoPraticado"
+                  name="precoPraticado"
+                  class="field-input field-input--currency"
+                  inputmode="decimal"
+                  min="0"
+                  value=""
+                  placeholder="Ex: 89,90"
+                  autocomplete="off"
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Break-even e Simulador de Desconto -->
+        <div class="card">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title">4. Estrutura Mensal e Descontos (Opcional)</h2>
+              <p class="card__description">Calcule o ponto de equilíbrio mensal e o impacto real de promoções no lucro.</p>
+            </div>
+          </div>
+
+          <div class="field-stack">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="custoFixoMensal">Custos Fixos Mensais (Opcional)</label>
+                <span class="field-unit-tag">Moeda (R$) / mês</span>
+              </div>
+              <div class="input-control">
+                <span class="input-affix input-affix--prefix" aria-hidden="true">R$</span>
+                <input
+                  type="text"
+                  id="custoFixoMensal"
+                  name="custoFixoMensal"
+                  class="field-input field-input--currency"
+                  inputmode="decimal"
+                  min="0"
+                  value=""
+                  placeholder="Ex: 3.500,00"
+                  autocomplete="off"
+                >
+              </div>
+              <div class="chips-row" data-chips-for="custoFixoMensal" aria-label="Sugestões para custos fixos mensais"></div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="descontoSimulado">Simular Desconto Promocional</label>
+                <span class="field-unit-tag">Percentual (%)</span>
+              </div>
+              <div class="input-control">
+                <input
+                  type="text"
+                  id="descontoSimulado"
+                  name="descontoSimulado"
+                  class="field-input field-input--percent"
+                  inputmode="decimal"
+                  min="0"
+                  value=""
+                  placeholder="Ex: 10,0"
+                  autocomplete="off"
+                >
+                <span class="input-affix input-affix--suffix" aria-hidden="true">%</span>
+              </div>
+              <div class="chips-row" data-chips-for="descontoSimulado" aria-label="Sugestões para desconto promocional"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coluna de Resultados (Sticky no Desktop) -->
+      <aside class="results-column" aria-label="Resultados em tempo real" aria-live="polite">
+        <!-- Alerta de Denominador Inválido -->
+        <div id="alertDenominator" class="alert-error" role="alert" hidden>
+          <svg class="alert-error__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div>
+            <p class="alert-error__title">Cálculo matematicamente inviável</p>
+            <p id="alertDenominatorMessage" class="alert-error__message"></p>
+          </div>
+        </div>
+
+        <!-- Card Principal de Resultado -->
+        <section id="heroCard" class="card hero-card" data-health="neutral" aria-labelledby="heroEyebrow">
+          <div class="hero-card__top">
+            <div>
+              <span id="heroEyebrow" class="hero-card__eyebrow">Preço de Venda Sugerido</span>
+              <p id="heroMainValue" class="hero-card__price tabular-nums">R$ 0,00</p>
+              <p id="heroContext" class="hero-card__context">Informe os custos ou escolha um cenário para iniciar a análise.</p>
+            </div>
+            <div id="healthBadge" class="health-badge" data-health="neutral">
+              <span class="health-badge__dot" aria-hidden="true"></span>
+              <span id="healthBadgeText">Aguardando dados</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <span class="kpi-tile__label">Preço Mínimo (Zero a Zero)</span>
+              <span id="kpiPrecoMinimo" class="kpi-value">R$ 0,00</span>
+              <span class="kpi-subvalue">Empate sem lucro líquido</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-tile__label">Lucro Líquido Unitário</span>
+              <span id="kpiLucroUnitario" class="kpi-value">R$ 0,00</span>
+              <span class="kpi-subvalue">Margem de contribuição</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-tile__label">Margem Líquida Real</span>
+              <span id="kpiMargemReal" class="kpi-value">0,00%</span>
+              <span class="kpi-subvalue">Sobre o preço de venda</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-tile__label">Markup Multiplicador</span>
+              <span id="kpiMarkup" class="kpi-value">—</span>
+              <span class="kpi-subvalue">Preço ÷ Custo do produto</span>
+            </div>
+          </div>
+
+          <!-- Barra Empilhada de Composição do Preço (SVG 100% fluido) -->
+          <div class="composition-box">
+            <div class="composition-box__header">
+              <h3 class="composition-box__title">Composição do Preço Final</h3>
+              <span id="compositionNote" class="composition-box__note">Custo · Taxas · Lucro</span>
+            </div>
+
+            <svg
+              id="compositionBarSvg"
+              class="composition-bar-svg"
+              viewBox="0 0 100 10"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="Barra empilhada da composição do preço entre custos, taxas e lucro líquido"
+            >
+              <rect id="barCost" x="0" y="0" width="0" height="10" fill="#334155"></rect>
+              <rect id="barTaxes" x="0" y="0" width="0" height="10" fill="#F59E0B"></rect>
+              <rect id="barProfit" x="0" y="0" width="0" height="10" fill="#10B981"></rect>
+            </svg>
+
+            <div class="composition-legend">
+              <div class="legend-item">
+                <span class="legend-item__label">
+                  <span class="legend-dot legend-dot--cost" aria-hidden="true"></span>
+                  Custo Direto
+                </span>
+                <span id="legendCostValue" class="legend-item__value tabular-nums">R$ 0,00</span>
+                <span id="legendCostPct" class="legend-item__pct tabular-nums">0,00%</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-item__label">
+                  <span class="legend-dot legend-dot--taxes" aria-hidden="true"></span>
+                  Taxas &amp; Impostos
+                </span>
+                <span id="legendTaxesValue" class="legend-item__value tabular-nums">R$ 0,00</span>
+                <span id="legendTaxesPct" class="legend-item__pct tabular-nums">0,00%</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-item__label">
+                  <span id="legendProfitDot" class="legend-dot legend-dot--profit" aria-hidden="true"></span>
+                  <span id="legendProfitLabel">Lucro Líquido</span>
+                </span>
+                <span id="legendProfitValue" class="legend-item__value tabular-nums">R$ 0,00</span>
+                <span id="legendProfitPct" class="legend-item__pct tabular-nums">0,00%</span>
+              </div>
+            </div>
+
+            <ul class="breakdown-list" aria-label="Detalhamento das deduções percentuais">
+              <li class="breakdown-list__item">
+                <span>Impostos sobre venda</span>
+                <strong id="detailImposto" class="tabular-nums">R$ 0,00 (0,00%)</strong>
+              </li>
+              <li class="breakdown-list__item">
+                <span>Taxa cartão / marketplace</span>
+                <strong id="detailTaxaCanal" class="tabular-nums">R$ 0,00 (0,00%)</strong>
+              </li>
+              <li class="breakdown-list__item">
+                <span>Comissão / afiliado / perdas</span>
+                <strong id="detailComissao" class="tabular-nums">R$ 0,00 (0,00%)</strong>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Card: Ponto de Equilíbrio Mensal (Break-even) -->
+        <section class="card" aria-labelledby="breakEvenTitle">
+          <div class="card__header">
+            <div>
+              <h2 id="breakEvenTitle" class="card__title">Ponto de Equilíbrio Mensal (Break-even)</h2>
+              <p class="card__description">Volume mínimo de vendas para cobrir os custos fixos do mês.</p>
+            </div>
+          </div>
+
+          <div class="breakeven-grid">
+            <div class="kpi-tile">
+              <span class="kpi-tile__label">Unidades Mínimas / Mês</span>
+              <span id="beUnidades" class="kpi-value">—</span>
+              <span class="kpi-subvalue">Arredondado para cima</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-tile__label">Faturamento Mínimo / Mês</span>
+              <span id="beFaturamento" class="kpi-value">—</span>
+              <span class="kpi-subvalue">Receita de empate</span>
+            </div>
+          </div>
+
+          <div id="beCallout" class="info-callout">
+            Preencha os <strong>Custos Fixos Mensais</strong> para calcular o ponto de equilíbrio.
+          </div>
+        </section>
+
+        <!-- Card: Simulador de Desconto Promocional -->
+        <section class="card" aria-labelledby="discountTitle">
+          <div class="card__header">
+            <div>
+              <h2 id="discountTitle" class="card__title">Simulador de Desconto</h2>
+              <p class="card__description">Veja quanto do seu lucro evapora e quanto a mais precisa vender para compensar.</p>
+            </div>
+          </div>
+
+          <div id="discountHighlight" class="discount-highlight" hidden>
+            <div class="kpi-tile">
+              <span class="kpi-tile__label">Preço c/ Desconto</span>
+              <span id="discNovoPreco" class="kpi-value">R$ 0,00</span>
+              <span id="discPercentLabel" class="kpi-subvalue">0,00% off</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-tile__label">Novo Lucro Unit.</span>
+              <span id="discNovoLucro" class="kpi-value">R$ 0,00</span>
+              <span id="discNovaMargem" class="kpi-subvalue">0,00% margem</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-tile__label">Volume Extra</span>
+              <span id="discVolumeExtra" class="kpi-value">—</span>
+              <span class="kpi-subvalue">Para manter lucro</span>
+            </div>
+          </div>
+
+          <div id="discountCallout" class="info-callout">
+            Defina um preço ativo e simule descontos promocionais para visualizar o impacto.
+          </div>
+
+          <div class="table-wrapper" style="margin-top: 0.875rem;">
+            <table class="data-table" aria-label="Tabela comparativa de descontos promocionais">
+              <thead>
+                <tr>
+                  <th>Desconto</th>
+                  <th class="col-num">Preço Final</th>
+                  <th class="col-num">Lucro Unit.</th>
+                  <th class="col-num">Margem</th>
+                  <th class="col-num">Volume Extra</th>
+                </tr>
+              </thead>
+              <tbody id="discountTableBody">
+                <tr>
+                  <td colspan="5" style="text-align: center; color: var(--text-muted);">
+                    Aguardando valores para simular faixas de desconto.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Card: Comparativo Rápido por Canal -->
+        <section class="card" aria-labelledby="channelTitle">
+          <div class="card__header">
+            <div>
+              <h2 id="channelTitle" class="card__title">Comparativo Rápido por Canal</h2>
+              <p class="card__description" id="channelSubtitle">Impacto estimado das taxas típicas de cada canal mantendo seus custos e impostos atuais.</p>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table" aria-label="Tabela comparativa de precificação por canal de venda">
+              <thead>
+                <tr>
+                  <th>Canal</th>
+                  <th class="col-num">Taxa</th>
+                  <th class="col-num" id="channelColMetric">Preço Sugerido</th>
+                  <th class="col-num">Lucro Unit.</th>
+                  <th class="col-num">Margem</th>
+                </tr>
+              </thead>
+              <tbody id="channelTableBody">
+                <tr>
+                  <td colspan="5" style="text-align: center; color: var(--text-muted);">
+                    Informe os custos do produto para comparar os canais de venda.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container app-footer__inner">
+      <span>Calculadora de Precificação e Margem Real · Cálculo "Por Dentro"</span>
+      <span>100% Client-Side · Zero Cookies · Zero Persistência</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
