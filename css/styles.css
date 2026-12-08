@@ -1,1 +1,1094 @@
-/* Esqueleto inicial — Design System Slate & Emerald Fintech */
+/* ==========================================================================
+   Calculadora de Precificação e Margem Real — Design System (Slate & Emerald)
+   Mobile-First, zero frameworks externos, tabular-nums e acessibilidade.
+   ========================================================================== */
+
+:root {
+  /* Superfícies e Bordas */
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* Tipografia */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  /* Marca (Slate & Emerald Fintech) */
+  --brand-primary: #059669;
+  --brand-primary-hover: #047857;
+  --brand-primary-soft: #ECFDF5;
+  --brand-primary-border: #A7F3D0;
+  --brand-slate: #1E293B;
+
+  /* Semáforo de Saúde */
+  --health-healthy-bg: #ECFDF5;
+  --health-healthy-border: #A7F3D0;
+  --health-healthy-text: #065F46;
+  --health-healthy-dot: #10B981;
+
+  --health-warning-bg: #FFFBEB;
+  --health-warning-border: #FDE68A;
+  --health-warning-text: #92400E;
+  --health-warning-dot: #F59E0B;
+
+  --health-danger-bg: #FEF2F2;
+  --health-danger-border: #FECACA;
+  --health-danger-text: #991B1B;
+  --health-danger-dot: #EF4444;
+
+  --health-neutral-bg: #F1F5F9;
+  --health-neutral-border: #CBD5E1;
+  --health-neutral-text: #475569;
+  --health-neutral-dot: #94A3B8;
+
+  /* Cores da Barra de Composição */
+  --bar-cost: #334155;
+  --bar-taxes: #F59E0B;
+  --bar-profit: #10B981;
+  --bar-loss: #EF4444;
+
+  /* Sombras e Raios */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 6px 18px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Tipografia */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --transition-fast: 160ms ease;
+  --transition-bar: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Alinhamento numérico consistente */
+.tabular-nums,
+input[type="text"],
+.kpi-value,
+.kpi-subvalue,
+.data-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Container central */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 0 1.5rem;
+  }
+}
+
+/* ==========================================================================
+   Banner de Privacidade (Sessão Volátil)
+   ========================================================================== */
+.privacy-banner {
+  background-color: var(--brand-slate);
+  color: #E2E8F0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.privacy-banner__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  flex-wrap: wrap;
+}
+
+.privacy-banner__icon {
+  flex-shrink: 0;
+  color: #34D399;
+}
+
+.privacy-banner strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Cabeçalho Principal (Fixo no topo com botão Limpar Sessão sempre visível)
+   ========================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-xs);
+}
+
+.app-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.brand__logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #059669 0%, #0F766E 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+}
+
+.brand__text {
+  min-width: 0;
+}
+
+.brand__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.brand__subtitle {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+@media (min-width: 768px) {
+  .brand__title {
+    font-size: 1.25rem;
+  }
+}
+
+/* Botão Limpar Sessão */
+.btn-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-reset:hover {
+  background-color: var(--health-danger-bg);
+  border-color: var(--health-danger-border);
+  color: var(--health-danger-text);
+}
+
+.btn-reset:active {
+  transform: translateY(1px);
+}
+
+.btn-reset:focus-visible,
+.mode-tab:focus-visible,
+.chip:focus-visible,
+.scenario-btn:focus-visible,
+.field-input:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Barra de Cenários de Demonstração Voláteis
+   ========================================================================== */
+.scenarios-section {
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.scenarios-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.625rem;
+}
+
+.scenarios-header__title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.scenarios-header__hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.scenarios-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.625rem;
+}
+
+@media (min-width: 768px) {
+  .scenarios-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+.scenario-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.scenario-btn:hover {
+  border-color: var(--brand-primary);
+  background-color: var(--brand-primary-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.scenario-btn[aria-pressed="true"] {
+  border-color: var(--brand-primary);
+  background-color: var(--brand-primary-soft);
+  box-shadow: 0 0 0 1px var(--brand-primary);
+}
+
+.scenario-btn__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.5rem;
+}
+
+.scenario-btn__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.scenario-btn__badge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.scenario-btn[aria-pressed="true"] .scenario-btn__badge {
+  background-color: var(--brand-primary);
+  color: #FFFFFF;
+}
+
+.scenario-btn__subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Layout Principal — Mobile-First (1 col -> 2 cols > 900px com painel sticky)
+   ========================================================================== */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-bottom: 3rem;
+}
+
+@media (min-width: 901px) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .results-column {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+.inputs-column,
+.results-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   Cards
+   ========================================================================== */
+.card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .card {
+    padding: 1.5rem;
+  }
+}
+
+.card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.card__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.card__description {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Abas de Modo (Formar Preço vs Raio-X de Preço Atual)
+   ========================================================================== */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+  padding: 0.3125rem;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.mode-tab {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: calc(var(--radius-md) - 3px);
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  text-align: center;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.mode-tab:hover {
+  color: var(--text-primary);
+}
+
+.mode-tab[aria-selected="true"] {
+  background-color: var(--bg-surface);
+  color: var(--brand-primary-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   Campos de Formulário e Chips Clicáveis (min-height: 44px)
+   ========================================================================== */
+.field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.field-group[hidden] {
+  display: none;
+}
+
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.field-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.field-unit-tag {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.input-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.input-affix {
+  position: absolute;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+.input-affix--prefix {
+  left: 0.875rem;
+}
+
+.input-affix--suffix {
+  right: 0.875rem;
+}
+
+.field-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.field-input--currency {
+  padding-left: 2.5rem;
+}
+
+.field-input--percent {
+  padding-right: 2.25rem;
+}
+
+.field-input::placeholder {
+  color: #94A3B8;
+  font-weight: 400;
+}
+
+.field-input:hover {
+  border-color: #94A3B8;
+}
+
+.field-input:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+  outline: none;
+}
+
+/* Chips de sugestão clicáveis (min-height: 44px para toque confortável) */
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-page);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.chip:hover {
+  background-color: var(--brand-primary-soft);
+  border-color: var(--brand-primary-border);
+  color: var(--brand-primary-hover);
+}
+
+.chip.is-active {
+  background-color: var(--brand-primary-soft);
+  border-color: var(--brand-primary);
+  color: var(--brand-primary-hover);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Painel de Resultados, Alerta e Semáforo de Saúde
+   ========================================================================== */
+.alert-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--health-danger-bg);
+  border: 1px solid var(--health-danger-border);
+  color: var(--health-danger-text);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.alert-error[hidden] {
+  display: none;
+}
+
+.alert-error__icon {
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  color: var(--health-danger-dot);
+}
+
+.alert-error__title {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.alert-error__message {
+  margin: 0;
+}
+
+/* Card Principal (Hero KPI) */
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  border-top: 4px solid var(--health-neutral-dot);
+  transition: border-color var(--transition-fast);
+}
+
+.hero-card[data-health="healthy"] {
+  border-top-color: var(--health-healthy-dot);
+}
+
+.hero-card[data-health="warning"] {
+  border-top-color: var(--health-warning-dot);
+}
+
+.hero-card[data-health="danger"] {
+  border-top-color: var(--health-danger-dot);
+}
+
+.hero-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.hero-card__eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.hero-card__price {
+  margin: 0.375rem 0 0;
+  font-size: clamp(1.875rem, 5vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.hero-card__context {
+  margin: 0.375rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+/* Semáforo Visual de Saúde */
+.health-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid var(--health-neutral-border);
+  background-color: var(--health-neutral-bg);
+  color: var(--health-neutral-text);
+  white-space: nowrap;
+}
+
+.health-badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--health-neutral-dot);
+  flex-shrink: 0;
+}
+
+.health-badge[data-health="healthy"] {
+  background-color: var(--health-healthy-bg);
+  border-color: var(--health-healthy-border);
+  color: var(--health-healthy-text);
+}
+
+.health-badge[data-health="healthy"] .health-badge__dot {
+  background-color: var(--health-healthy-dot);
+}
+
+.health-badge[data-health="warning"] {
+  background-color: var(--health-warning-bg);
+  border-color: var(--health-warning-border);
+  color: var(--health-warning-text);
+}
+
+.health-badge[data-health="warning"] .health-badge__dot {
+  background-color: var(--health-warning-dot);
+}
+
+.health-badge[data-health="danger"] {
+  background-color: var(--health-danger-bg);
+  border-color: var(--health-danger-border);
+  color: var(--health-danger-text);
+}
+
+.health-badge[data-health="danger"] .health-badge__dot {
+  background-color: var(--health-danger-dot);
+}
+
+/* Grid de Métricas Secundárias */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 400px) {
+  .kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.kpi-tile {
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.kpi-tile__label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.kpi-value {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.kpi-value--positive {
+  color: var(--health-healthy-text);
+}
+
+.kpi-value--warning {
+  color: var(--health-warning-text);
+}
+
+.kpi-value--danger {
+  color: var(--health-danger-text);
+}
+
+.kpi-subvalue {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.125rem;
+}
+
+/* ==========================================================================
+   Barra Visual Empilhada (Composição do Preço — 100% fluida)
+   ========================================================================== */
+.composition-box {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.composition-box__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.625rem;
+  flex-wrap: wrap;
+}
+
+.composition-box__title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.composition-box__note {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.composition-bar-svg {
+  display: block;
+  width: 100%;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background-color: var(--bg-subtle);
+}
+
+.composition-bar-svg rect {
+  transition: width var(--transition-bar), x var(--transition-bar);
+}
+
+.composition-legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .composition-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.legend-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+}
+
+.legend-item__label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-dot--cost { background-color: var(--bar-cost); }
+.legend-dot--taxes { background-color: var(--bar-taxes); }
+.legend-dot--profit { background-color: var(--bar-profit); }
+.legend-dot--loss { background-color: var(--bar-loss); }
+
+.legend-item__value {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.legend-item__pct {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Detalhamento das deduções */
+.breakdown-list {
+  margin: 0.875rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.breakdown-list__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.breakdown-list__item strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Break-even & Simulador de Desconto
+   ========================================================================== */
+.breakeven-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 420px) {
+  .breakeven-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.info-callout {
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.info-callout--warning {
+  background-color: var(--health-warning-bg);
+  border-color: var(--health-warning-border);
+  color: var(--health-warning-text);
+}
+
+.info-callout--danger {
+  background-color: var(--health-danger-bg);
+  border-color: var(--health-danger-border);
+  color: var(--health-danger-text);
+}
+
+.info-callout--healthy {
+  background-color: var(--health-healthy-bg);
+  border-color: var(--health-healthy-border);
+  color: var(--health-healthy-text);
+}
+
+/* Destaque do Desconto Simulado */
+.discount-highlight {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 520px) {
+  .discount-highlight {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   Tabelas Comparativas Responsivas (.table-wrapper obrigatório)
+   ========================================================================== */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.data-table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  text-align: left;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.6875rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.data-table thead th {
+  background-color: var(--bg-page);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr.is-highlighted {
+  background-color: var(--brand-primary-soft);
+  font-weight: 600;
+}
+
+.data-table .col-num {
+  text-align: right;
+}
+
+.pill-inline {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.pill-inline--healthy {
+  background-color: var(--health-healthy-bg);
+  color: var(--health-healthy-text);
+}
+
+.pill-inline--warning {
+  background-color: var(--health-warning-bg);
+  color: var(--health-warning-text);
+}
+
+.pill-inline--danger {
+  background-color: var(--health-danger-bg);
+  color: var(--health-danger-text);
+}
+
+/* ==========================================================================
+   Rodapé
+   ========================================================================== */
+.app-footer {
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  padding: 1.25rem 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.app-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
