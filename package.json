@@ -1,0 +1,10 @@
+{
+  "name": "calculadora-precificacao",
+  "version": "1.0.0",
+  "description": "Calculadora de Precificação e Margem Real (Portfolio Demo) — 100% client-side, volátil e sem dependências externas.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/math-engine.test.js"
+  }
+}
